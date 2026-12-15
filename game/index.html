@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Tides — Spot the Difference</title>
+<style>
+  :root{
+    --ink:#17324a; --paper:#fdf6e9; --accent:#e4572e; --teal:#14707a;
+    --gold:#f2b134; --panel:#fffdf6;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;
+    background:linear-gradient(180deg,#bfe3ea 0%,#e8f3e4 55%,#fdf6e9 100%);
+    color:var(--ink); min-height:100vh; padding:14px 18px 20px;
+    user-select:none; -webkit-user-select:none;
+  }
+  header{
+    max-width:1320px; margin:0 auto 10px; display:flex; align-items:center;
+    gap:18px; flex-wrap:wrap;
+  }
+  .logo{display:flex; align-items:center; gap:12px;}
+  .logo .wave{
+    width:52px; height:52px; border-radius:14px; flex:none;
+    background:linear-gradient(145deg,#1b7f8e,#0e4d64);
+    display:grid; place-items:center; box-shadow:0 4px 10px rgba(20,60,80,.25);
+  }
+  h1{font-size:34px; letter-spacing:.5px; line-height:1;}
+  h1 .tide{color:var(--teal);}
+  .tagline{font-size:14px; opacity:.75; margin-top:3px;}
+  .hud{margin-left:auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  .chip{
+    background:var(--panel); border:2px solid #d8c9a3; border-radius:999px;
+    padding:7px 16px; font-size:17px; font-weight:700;
+    box-shadow:0 2px 0 #d8c9a3; white-space:nowrap;
+  }
+  .chip b{color:var(--accent);}
+  .chip .lbl{font-weight:400; font-size:12px; text-transform:uppercase; letter-spacing:1px; opacity:.65; margin-right:6px;}
+  button{
+    font:inherit; font-weight:700; cursor:pointer; border-radius:999px;
+    border:2px solid var(--ink); padding:7px 18px; font-size:16px;
+    background:var(--gold); color:var(--ink); box-shadow:0 3px 0 var(--ink);
+    transition:transform .06s, box-shadow .06s;
+  }
+  button:hover{transform:translateY(-1px); box-shadow:0 4px 0 var(--ink);}
+  button:active{transform:translateY(2px); box-shadow:0 1px 0 var(--ink);}
+  button.on{background:var(--teal); color:#fff;}
+  button:disabled{opacity:.45; cursor:default; transform:none;}
+  main{max-width:1320px; margin:0 auto;}
+  .stage{
+    position:relative; background:var(--panel); border:3px solid var(--ink);
+    border-radius:18px; padding:12px; box-shadow:0 10px 24px rgba(23,50,74,.18);
+  }
+  canvas{display:block; width:100%; height:auto; border-radius:10px; cursor:crosshair;}
+  .caption{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 6px 2px; font-size:16px; flex-wrap:wrap; gap:8px;
+  }
+  .caption .scene-name{font-weight:700; font-size:19px;}
+  .dots{display:flex; gap:7px; align-items:center;}
+  .dot{
+    width:15px; height:15px; border-radius:50%; border:2px solid var(--ink);
+    background:#fff; cursor:pointer; padding:0; box-shadow:none;
+  }
+  .dot.cur{background:var(--accent);}
+  .dot.done{background:var(--gold);}
+  .hint-line{font-size:14px; opacity:.7;}
+  #overlay{
+    position:absolute; inset:0; display:none; place-items:center;
+    background:rgba(23,50,74,.45); border-radius:18px; z-index:5;
+  }
+  #overlay.show{display:grid;}
+  .card{
+    background:var(--paper); border:3px solid var(--ink); border-radius:20px;
+    padding:34px 52px; text-align:center; box-shadow:0 14px 34px rgba(0,0,0,.3);
+    max-width:520px;
+  }
+  .card h2{font-size:36px; margin-bottom:6px;}
+  .card .stars{font-size:54px; letter-spacing:8px; color:var(--gold);
+    text-shadow:0 2px 0 #b57f14; line-height:1.1;}
+  .card .stars .off{color:#d9d2bd; text-shadow:none;}
+  .card p{font-size:18px; margin:8px 0 18px; line-height:1.45;}
+  .card .row{display:flex; gap:12px; justify-content:center;}
+  footer{
+    max-width:1320px; margin:12px auto 0; display:flex; gap:16px;
+    justify-content:space-between; font-size:13.5px; opacity:.75; flex-wrap:wrap;
+  }
+  kbd{
+    background:#fff; border:1.5px solid #b9a97e; border-bottom-width:3px;
+    border-radius:5px; padding:0 6px; font-family:inherit; font-size:12.5px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="wave" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 34 34"><path d="M2 12c4-5 8-5 12 0s8 5 12 0 6-4 6-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M2 22c4-5 8-5 12 0s8 5 12 0 6-4 6-4" fill="none" stroke="#f2b134" stroke-width="3" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <h1>Twin <span class="tide">Tides</span></h1>
+      <div class="tagline">Five little harbours, each hiding seven quiet changes.</div>
+    </div>
+  </div>
+  <div class="hud">
+    <div class="chip"><span class="lbl">Found</span><b id="found">0</b> / 7</div>
+    <div class="chip"><span class="lbl">Time</span><span id="clock">0:00</span></div>
+    <div class="chip"><span class="lbl">Score</span><span id="score">0</span></div>
+    <button id="hintBtn" title="Reveal one difference (H)">Hint ×3</button>
+    <button id="lensBtn" title="Magnifier (M)">Magnifier</button>
+    <button id="dailyBtn" title="Same puzzle for everyone today">Daily</button>
+  </div>
+</header>
+<main>
+  <div class="stage" id="stage">
+    <canvas id="board" width="1280" height="470"></canvas>
+    <div id="overlay">
+      <div class="card">
+        <h2 id="ovTitle">Harbour cleared!</h2>
+        <div class="stars" id="ovStars">★★★</div>
+        <p id="ovText"></p>
+        <div class="row">
+          <button id="ovReplay">Play again</button>
+          <button id="ovNext">Next harbour →</button>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <div>
+        <span class="scene-name" id="sceneName">Dawn Fisherfolk</span>
+        <span class="hint-line" id="sceneSub"> — click either picture where they disagree.</span>
+      </div>
+      <div class="dots" id="dots" title="Choose a harbour"></div>
+    </div>
+  </div>
+</main>
+<footer>
+  <div>Click a difference in <b>either</b> picture. A wrong tap costs 5 seconds.</div>
+  <div><kbd>H</kbd> hint &nbsp;<kbd>M</kbd> magnifier &nbsp;<kbd>1</kbd>–<kbd>5</kbd> harbours &nbsp;<kbd>R</kbd> restart</div>
+</footer>
+<script src="src/scenes.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
